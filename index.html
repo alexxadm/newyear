@@ -115,7 +115,7 @@
       line-height: 1;
     }
     .blank { visibility: hidden; }
-    .trunk { color: #9a6a3a; }
+    .trunk { color: #7a4f2a; }
 
     .light {
       animation: glow var(--dur, 2s) ease-in-out infinite;
@@ -373,7 +373,7 @@
         rows.push(" ".repeat(pad) + "*".repeat(n) + " ".repeat(pad));
       }
       for (let i = 0; i < 2; i++) {
-        rows.push(" ".repeat(7) + "███" + " ".repeat(7));
+        rows.push(" ".repeat(7) + "┃┃┃" + " ".repeat(7));
       }
 
       const treeEl = $("tree");
@@ -390,7 +390,7 @@
           } else if (ch === "★") {
             span.className = "star";
             span.textContent = ch;
-          } else if (ch === "█") {
+          } else if (ch === "┃") {
             span.className = "trunk";
             span.textContent = ch;
           } else {
