@@ -101,6 +101,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
     .row {
       white-space: nowrap;
@@ -252,32 +253,6 @@
       text-align: center;
     }
 
-    .photo-frame {
-      margin: 0;
-      padding: 10px 10px 14px;
-      background: #fff;
-      border-radius: 6px;
-      transform: rotate(-2deg);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
-      animation: pop .6s cubic-bezier(.2, 1.4, .4, 1);
-    }
-    .photo-frame img {
-      display: block;
-      width: min(80vw, 340px);
-      aspect-ratio: 1;
-      object-fit: cover;
-      border-radius: 2px;
-    }
-    .photo-frame figcaption {
-      margin-top: 10px;
-      font: 700 17px system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #222;
-      text-align: center;
-    }
-    @keyframes pop {
-      from { transform: rotate(-2deg) scale(.3); opacity: 0; }
-    }
-
     .scare {
       display: grid;
       place-items: center;
@@ -346,10 +321,6 @@
       </div>
       <div class="stage">
         <canvas id="canvas" width="360" height="540"></canvas>
-        <figure class="photo-frame" id="photo" hidden>
-          <img src="36f6dae0-f236-498b-a123-c412a14c7c91.jpg" alt="картина">
-          <figcaption>ты прошла!!! 🎉</figcaption>
-        </figure>
       </div>
       <div class="game-msg" id="msg"></div>
       <button class="btn" id="restart" hidden>ещё раз</button>
@@ -469,7 +440,13 @@
       const GOAL = 1500;
       const GRAVITY = 0.32;
       const JUMP = -10.5;
-      const FOOT = 16;
+      const AVATAR_R = 22;
+      const FOOT = AVATAR_R;
+      const AVATAR_CROP = { x: 205, y: 180, s: 230 };
+      const avatar = new Image();
+      avatar.src = "36f6dae0-f236-498b-a123-c412a14c7c91.jpg";
+      const IS_TOUCH = matchMedia("(pointer: coarse)").matches;
+      const HINT = IS_TOUCH ? "веди пальцем влево-вправо" : "← → или мышка";
 
       const gameEl = $("game");
       const canvas = $("canvas");
@@ -477,7 +454,6 @@
       const scoreEl = $("score");
       const msgEl = $("msg");
       const restartBtn = $("restart");
-      const photo = $("photo");
       const stars = Array.from({ length: 40 }, () => ({ x: rnd(0, GW), y: rnd(0, GH), r: rnd(1, 2.2) }));
 
       let player, platforms, topY, height, state = "closed", raf = 0, keyDir = 0, target = GW / 2;
@@ -490,10 +466,8 @@
         topY = GH - 100;
         height = 0;
         state = "play";
-        canvas.hidden = false;
-        photo.hidden = true;
         restartBtn.hidden = true;
-        msgEl.textContent = "← → или мышка: двигай. дойди до " + GOAL + "!";
+        msgEl.textContent = HINT + ", дойди до " + GOAL + "!";
         scoreEl.textContent = "0 / " + GOAL;
         raf = requestAnimationFrame(loop);
       }
@@ -503,7 +477,7 @@
           player.x += keyDir * 5;
           target = player.x;
         } else {
-          player.x += (target - player.x) * 0.18;
+          player.x += (target - player.x) * 0.25;
         }
         if (player.x < -20) player.x = GW + 20;
         else if (player.x > GW + 20) player.x = -20;
@@ -560,38 +534,30 @@
         }
 
         const x = player.x, y = player.y;
-        ctx.fillStyle = "#f3cba8";
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(x, y, 16, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(x, y, AVATAR_R, 0, Math.PI * 2);
+        ctx.clip();
+        if (avatar.complete && avatar.naturalWidth) {
+          const c = AVATAR_CROP;
+          ctx.drawImage(avatar, c.x, c.y, c.s, c.s, x - AVATAR_R, y - AVATAR_R, AVATAR_R * 2, AVATAR_R * 2);
+        } else {
+          ctx.fillStyle = "#d9472b";
+          ctx.fillRect(x - AVATAR_R, y - AVATAR_R, AVATAR_R * 2, AVATAR_R * 2);
+        }
+        ctx.restore();
 
-        ctx.fillStyle = "#d9472b";
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(x, y, 17, Math.PI, 2 * Math.PI);
-        ctx.lineTo(x + 17, y + 8);
-        ctx.quadraticCurveTo(x, y - 2, x - 17, y + 8);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#1b1b1b";
-        ctx.beginPath();
-        ctx.arc(x - 6, y + 6, 2.2, 0, Math.PI * 2);
-        ctx.arc(x + 6, y + 6, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = "#1b1b1b";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(x, y + 7, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.arc(x, y, AVATAR_R, 0, Math.PI * 2);
         ctx.stroke();
       }
 
       function finish() {
         restartBtn.hidden = false;
         if (state === "win") {
-          canvas.hidden = true;
-          photo.hidden = false;
-          msgEl.textContent = "ты прошла!!! ты огонь";
+          msgEl.textContent = "ты прошла!!! ты огонь 🎉";
         } else {
           msgEl.textContent = "упс, упала 😅 попробуешь ещё раз?";
         }
@@ -631,11 +597,17 @@
       });
 
       function aim(e) {
-        const r = canvas.getBoundingClientRect();
-        target = ((e.clientX - r.left) / r.width) * GW;
+        const r = e.pointerType === "touch"
+          ? { left: 0, width: window.innerWidth }
+          : canvas.getBoundingClientRect();
+        const t = ((e.clientX - r.left) / r.width) * GW;
+        target = Math.max(0, Math.min(GW, t));
       }
+      canvas.addEventListener("pointerdown", (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        aim(e);
+      });
       canvas.addEventListener("pointermove", aim);
-      canvas.addEventListener("pointerdown", aim);
 
       $("close").addEventListener("click", closeGame);
       restartBtn.addEventListener("click", startGame);
