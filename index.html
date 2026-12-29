@@ -3,47 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>С Новым годом!</title>
+  <title>с новай годай, лизка!!!</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; min-height: 100%; }
 
     body {
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 50% 20%, #1b2a4a 0%, #0b1020 60%, #05070f 100%);
+      background: radial-gradient(circle at 50% 0%, #22355f 0%, #0b1020 55%, #05070f 100%);
       color: #fff;
-      font-family: "Courier New", ui-monospace, monospace;
-      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .twinkle {
+      position: fixed;
+      border-radius: 50%;
+      background: #fff;
+      pointer-events: none;
+      animation: twinkle var(--tw, 3s) ease-in-out infinite;
+      animation-delay: var(--twd, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: .15; }
+      50% { opacity: .9; }
+    }
+
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      pointer-events: none;
+    }
+    .bulb {
+      position: absolute;
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      transform: translateX(-50%);
+      animation: bulb 1.8s ease-in-out infinite;
+    }
+    @keyframes bulb {
+      0%, 100% { opacity: 1; box-shadow: 0 0 10px currentColor; }
+      50% { opacity: .25; box-shadow: 0 0 2px currentColor; }
     }
 
     .scene {
       position: relative;
       text-align: center;
-      padding: 24px;
+      padding: 60px 24px 24px;
     }
 
     .title {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0 0 12px;
       font-weight: 800;
-      font-size: clamp(20px, 4vw, 34px);
-      letter-spacing: 2px;
-      margin-bottom: 18px;
+      font-size: clamp(22px, 5vw, 44px);
+      letter-spacing: 1px;
       background: linear-gradient(90deg, #ff4d4d, #ffd93d, #4dff88, #4da6ff, #ff6bd6);
       background-size: 300% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: shimmer 6s linear infinite;
+      filter: drop-shadow(0 0 12px rgba(255, 217, 61, .25));
+      animation: shimmer 6s linear infinite, float 3.5s ease-in-out infinite;
     }
     @keyframes shimmer { to { background-position: 300% 0; } }
+    @keyframes float { 50% { transform: translateY(-5px); } }
 
+    .countdown {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 6px 14px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .06);
+      font-family: "Courier New", ui-monospace, monospace;
+      font-size: 14px;
+      color: #ffe680;
+    }
+
+    .tree-wrap {
+      display: inline-block;
+      padding: 16px 22px 12px;
+      border-radius: 24px;
+      background: radial-gradient(circle, rgba(255, 230, 128, .14), transparent 70%);
+    }
     .tree {
       display: inline-block;
+      font-family: "Courier New", ui-monospace, monospace;
       font-size: clamp(14px, 2.6vw, 26px);
       line-height: 1;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
     .row {
       white-space: nowrap;
@@ -56,8 +113,8 @@
       vertical-align: top;
       line-height: 1;
     }
-
     .blank { visibility: hidden; }
+    .trunk { color: #9a6a3a; }
 
     .light {
       animation: glow var(--dur, 2s) ease-in-out infinite;
@@ -89,6 +146,22 @@
       }
     }
 
+    .gifts {
+      margin-top: 10px;
+      font-size: clamp(18px, 3vw, 26px);
+      letter-spacing: 8px;
+    }
+    .gifts i {
+      display: inline-block;
+      font-style: normal;
+      animation: bounce 2.4s ease-in-out infinite;
+    }
+    .gifts i:nth-child(2) { animation-delay: .4s; }
+    .gifts i:nth-child(3) { animation-delay: .8s; }
+    @keyframes bounce {
+      50% { transform: translateY(-4px); }
+    }
+
     .snow {
       position: fixed;
       top: -10px;
@@ -101,44 +174,238 @@
     }
 
     .hint {
-      margin-top: 16px;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin-top: 18px;
       font-size: 12px;
       color: #9fb3d1;
       opacity: .85;
     }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(3, 5, 12, .85);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+      background: linear-gradient(90deg, #ff4d4d, #ffd93d);
+      color: #1b1b1b;
+      font: 700 15px system-ui, -apple-system, "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(.96); }
+
+    .modal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: min(92vw, 400px);
+      padding: 14px;
+      background: #0f1730;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+    }
+    .game-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .score {
+      font-family: "Courier New", ui-monospace, monospace;
+      font-size: 15px;
+      color: #ffe680;
+    }
+    .x {
+      background: none;
+      border: 0;
+      padding: 0 4px;
+      color: #9fb3d1;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .stage {
+      display: grid;
+      place-items: center;
+      min-height: 120px;
+    }
+    #canvas {
+      display: block;
+      height: min(66vh, 540px);
+      width: auto;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      touch-action: none;
+    }
+    .game-msg {
+      min-height: 1.2em;
+      font-size: 13px;
+      color: #9fb3d1;
+      text-align: center;
+    }
+
+    .photo-frame {
+      margin: 0;
+      padding: 10px 10px 14px;
+      background: #fff;
+      border-radius: 6px;
+      transform: rotate(-2deg);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+      animation: pop .6s cubic-bezier(.2, 1.4, .4, 1);
+    }
+    .photo-frame img {
+      display: block;
+      width: min(80vw, 340px);
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 2px;
+    }
+    .photo-frame figcaption {
+      margin-top: 10px;
+      font: 700 17px system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #222;
+      text-align: center;
+    }
+    @keyframes pop {
+      from { transform: rotate(-2deg) scale(.3); opacity: 0; }
+    }
+
+    .scare {
+      display: grid;
+      place-items: center;
+      gap: 16px;
+      background: #000;
+      text-align: center;
+      cursor: pointer;
+    }
+    .scare.shake { animation: shake .35s linear 4; }
+    @keyframes shake {
+      25% { transform: translate(-6px, 3px); }
+      50% { transform: translate(5px, -4px); }
+      75% { transform: translate(-3px, -2px); }
+    }
+    .scare-face {
+      font-size: min(42vh, 260px);
+      opacity: 0;
+      transform: scale(.3);
+      transition: opacity .12s, transform .12s;
+    }
+    .scare-face.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .scare-text {
+      min-height: 2.5em;
+      max-width: 90vw;
+      font: 600 clamp(16px, 3.4vw, 24px) "Courier New", ui-monospace, monospace;
+      color: #ff3b3b;
+      text-shadow: 0 0 10px rgba(255, 0, 0, .6);
+    }
+    .scare-skip {
+      position: absolute;
+      bottom: 20px;
+      font-size: 12px;
+      color: #555;
+      animation: fadeIn 1s 2s both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+    }
   </style>
 </head>
 <body>
-  <div class="scene">
-    <div class="title">С Новым годом!</div>
-    <div class="tree" id="tree"></div>
-    <div class="hint">✨ обнови страницу — рисунок гирлянды поменяется ✨</div>
+  <main class="scene">
+    <h1 class="title">с новай годай, лизка!!!</h1>
+    <div class="countdown" id="countdown"></div>
+    <div class="tree-wrap">
+      <div class="tree" id="tree"></div>
+      <div class="gifts"><i>🎁</i><i>🎀</i><i>🎁</i></div>
+    </div>
+    <div class="hint">✨ что-то спрятано в ёлке ✨</div>
+  </main>
+
+  <div class="overlay scare" id="scare" hidden>
+    <div class="scare-face" id="face">👻</div>
+    <div class="scare-text" id="scare-text"></div>
+    <div class="scare-skip">тыкни, чтобы закрыть</div>
+  </div>
+
+  <div class="overlay" id="game" hidden>
+    <div class="modal">
+      <div class="game-top">
+        <span class="score" id="score">0 / 1500</span>
+        <button class="x" id="close" aria-label="закрыть">✕</button>
+      </div>
+      <div class="stage">
+        <canvas id="canvas" width="360" height="540"></canvas>
+        <figure class="photo-frame" id="photo" hidden>
+          <img src="36f6dae0-f236-498b-a123-c412a14c7c91.jpg" alt="картина">
+          <figcaption>ты прошла!!! 🎉</figcaption>
+        </figure>
+      </div>
+      <div class="game-msg" id="msg"></div>
+      <button class="btn" id="restart" hidden>ещё раз</button>
+    </div>
   </div>
 
   <script>
     (function () {
-      const W = 17;
+      const palette = ["#ff4d4d", "#ffd93d", "#4dff88", "#4da6ff", "#ff6bd6", "#ffffff"];
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const $ = (id) => document.getElementById(id);
+
+      const sky = document.body;
+      for (let i = 0; i < 90; i++) {
+        const s = document.createElement("div");
+        s.className = "twinkle";
+        const size = rnd(1, 3);
+        s.style.left = rnd(0, 100) + "vw";
+        s.style.top = rnd(0, 100) + "vh";
+        s.style.width = size + "px";
+        s.style.height = size + "px";
+        s.style.setProperty("--tw", rnd(2, 5).toFixed(2) + "s");
+        s.style.setProperty("--twd", (-rnd(0, 5)).toFixed(2) + "s");
+        sky.appendChild(s);
+      }
+
+      const garland = document.createElement("div");
+      garland.className = "garland";
+      const BULBS = 26;
+      for (let i = 0; i < BULBS; i++) {
+        const t = i / (BULBS - 1);
+        const b = document.createElement("span");
+        const c = palette[i % palette.length];
+        b.className = "bulb";
+        b.style.left = t * 100 + "%";
+        b.style.top = 6 + Math.sin(t * Math.PI) * 16 + "px";
+        b.style.background = c;
+        b.style.color = c;
+        b.style.animationDelay = (-rnd(0, 1.8)).toFixed(2) + "s";
+        garland.appendChild(b);
+      }
+      sky.appendChild(garland);
+
+      const TREE_W = 17;
       const rows = [];
-
-      // Звезда на макушке
       rows.push(" ".repeat(8) + "★" + " ".repeat(8));
-
-      // Ярусы ёлки: ширина 1, 3, 5, ..., 17
       for (let i = 0; i < 9; i++) {
         const n = i * 2 + 1;
-        const pad = (W - n) / 2;
+        const pad = (TREE_W - n) / 2;
         rows.push(" ".repeat(pad) + "*".repeat(n) + " ".repeat(pad));
       }
-
-      // Ствол
       for (let i = 0; i < 2; i++) {
-        rows.push(" ".repeat(7) + "***" + " ".repeat(7));
+        rows.push(" ".repeat(7) + "███" + " ".repeat(7));
       }
 
-      const palette = ["#ff4d4d", "#ffd93d", "#4dff88", "#4da6ff", "#ff6bd6", "#ffffff"];
-      const treeEl = document.getElementById("tree");
-
+      const treeEl = $("tree");
       rows.forEach(function (row) {
         const rowDiv = document.createElement("div");
         rowDiv.className = "row";
@@ -148,16 +415,19 @@
 
           if (ch === " ") {
             span.className = "blank";
-            span.textContent = "\u00A0"; // неразрывный пробел, чтобы не схлопывался
+            span.textContent = "\u00A0";
           } else if (ch === "★") {
             span.className = "star";
             span.textContent = ch;
+          } else if (ch === "█") {
+            span.className = "trunk";
+            span.textContent = ch;
           } else {
             span.className = "light";
-            span.textContent = ch;
+            span.textContent = Math.random() < 0.25 ? "●" : ch;
             span.style.color = palette[Math.floor(Math.random() * palette.length)];
-            span.style.setProperty("--dur", (1.2 + Math.random() * 2.2).toFixed(2) + "s");
-            span.style.setProperty("--delay", (-Math.random() * 3).toFixed(2) + "s");
+            span.style.setProperty("--dur", rnd(1.2, 3.4).toFixed(2) + "s");
+            span.style.setProperty("--delay", (-rnd(0, 3)).toFixed(2) + "s");
           }
 
           rowDiv.appendChild(span);
@@ -166,7 +436,6 @@
         treeEl.appendChild(rowDiv);
       });
 
-      // Снег
       for (let i = 0; i < 60; i++) {
         const s = document.createElement("div");
         s.className = "snow";
@@ -178,6 +447,254 @@
         s.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
         document.body.appendChild(s);
       }
+
+      const NEW_YEAR = 2027;
+      const countdown = $("countdown");
+      function tickCountdown() {
+        let s = Math.floor((new Date(NEW_YEAR, 0, 1) - new Date()) / 1000);
+        if (s <= 0) {
+          countdown.textContent = "ура, " + NEW_YEAR + " уже наступил!";
+          return;
+        }
+        const d = Math.floor(s / 86400); s %= 86400;
+        const h = Math.floor(s / 3600); s %= 3600;
+        const m = Math.floor(s / 60); s %= 60;
+        const p = (n) => String(n).padStart(2, "0");
+        countdown.textContent = "до " + NEW_YEAR + ": " + d + "д " + p(h) + ":" + p(m) + ":" + p(s);
+      }
+      tickCountdown();
+      setInterval(tickCountdown, 1000);
+
+      const GW = 360, GH = 540;
+      const GOAL = 1500;
+      const GRAVITY = 0.32;
+      const JUMP = -10.5;
+      const FOOT = 16;
+
+      const gameEl = $("game");
+      const canvas = $("canvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = $("score");
+      const msgEl = $("msg");
+      const restartBtn = $("restart");
+      const photo = $("photo");
+      const stars = Array.from({ length: 40 }, () => ({ x: rnd(0, GW), y: rnd(0, GH), r: rnd(1, 2.2) }));
+
+      let player, platforms, topY, height, state = "closed", raf = 0, keyDir = 0, target = GW / 2;
+
+      function startGame() {
+        cancelAnimationFrame(raf);
+        player = { x: GW / 2, y: GH - 150, vy: JUMP };
+        target = player.x;
+        platforms = [{ x: GW / 2 - 32, y: GH - 100, w: 64 }];
+        topY = GH - 100;
+        height = 0;
+        state = "play";
+        canvas.hidden = false;
+        photo.hidden = true;
+        restartBtn.hidden = true;
+        msgEl.textContent = "← → или мышка: двигай. дойди до " + GOAL + "!";
+        scoreEl.textContent = "0 / " + GOAL;
+        raf = requestAnimationFrame(loop);
+      }
+
+      function update() {
+        if (keyDir) {
+          player.x += keyDir * 5;
+          target = player.x;
+        } else {
+          player.x += (target - player.x) * 0.18;
+        }
+        if (player.x < -20) player.x = GW + 20;
+        else if (player.x > GW + 20) player.x = -20;
+
+        const prevFeet = player.y + FOOT;
+        player.vy += GRAVITY;
+        player.y += player.vy;
+        const feet = player.y + FOOT;
+
+        if (player.vy > 0) {
+          const hit = platforms.find((p) =>
+            prevFeet <= p.y && feet >= p.y && player.x > p.x - 18 && player.x < p.x + p.w + 18
+          );
+          if (hit) player.vy = JUMP;
+        }
+
+        if (player.y < GH * 0.4) {
+          const d = GH * 0.4 - player.y;
+          player.y += d;
+          height += d;
+          topY += d;
+          for (const p of platforms) p.y += d;
+        }
+
+        platforms = platforms.filter((p) => p.y < GH + 40);
+        while (topY > -40) {
+          topY -= rnd(45, 90);
+          platforms.push({ x: rnd(0, GW - 64), y: topY, w: 64 });
+        }
+
+        if (Math.floor(height) >= GOAL) state = "win";
+        else if (player.y > GH + 60) state = "over";
+      }
+
+      function draw() {
+        const g = ctx.createLinearGradient(0, 0, 0, GH);
+        g.addColorStop(0, "#0b1020");
+        g.addColorStop(1, "#22355f");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, GW, GH);
+
+        ctx.fillStyle = "#fff";
+        ctx.globalAlpha = 0.7;
+        for (const s of stars) {
+          ctx.fillRect(s.x, (s.y + height * 0.25) % GH, s.r, s.r);
+        }
+        ctx.globalAlpha = 1;
+
+        for (const p of platforms) {
+          ctx.fillStyle = "#eef8ff";
+          ctx.fillRect(p.x, p.y, p.w, 10);
+          ctx.fillStyle = "#9cc9ea";
+          ctx.fillRect(p.x, p.y + 10, p.w, 4);
+        }
+
+        const x = player.x, y = player.y;
+        ctx.fillStyle = "#f3cba8";
+        ctx.beginPath();
+        ctx.arc(x, y, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#d9472b";
+        ctx.beginPath();
+        ctx.arc(x, y, 17, Math.PI, 2 * Math.PI);
+        ctx.lineTo(x + 17, y + 8);
+        ctx.quadraticCurveTo(x, y - 2, x - 17, y + 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#1b1b1b";
+        ctx.beginPath();
+        ctx.arc(x - 6, y + 6, 2.2, 0, Math.PI * 2);
+        ctx.arc(x + 6, y + 6, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#1b1b1b";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(x, y + 7, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      function finish() {
+        restartBtn.hidden = false;
+        if (state === "win") {
+          canvas.hidden = true;
+          photo.hidden = false;
+          msgEl.textContent = "ты прошла!!! ты огонь";
+        } else {
+          msgEl.textContent = "упс, упала 😅 попробуешь ещё раз?";
+        }
+      }
+
+      function loop() {
+        update();
+        draw();
+        scoreEl.textContent = Math.min(Math.floor(height), GOAL) + " / " + GOAL;
+        if (state === "play") raf = requestAnimationFrame(loop);
+        else finish();
+      }
+
+      function openGame() {
+        gameEl.hidden = false;
+        startGame();
+      }
+
+      function closeGame() {
+        cancelAnimationFrame(raf);
+        state = "closed";
+        keyDir = 0;
+        gameEl.hidden = true;
+      }
+
+      const KEYS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+      document.addEventListener("keydown", (e) => {
+        if (gameEl.hidden) return;
+        if (e.code === "Escape") return closeGame();
+        if (e.code in KEYS) {
+          keyDir = KEYS[e.code];
+          e.preventDefault();
+        }
+      });
+      document.addEventListener("keyup", (e) => {
+        if (e.code in KEYS) keyDir = 0;
+      });
+
+      function aim(e) {
+        const r = canvas.getBoundingClientRect();
+        target = ((e.clientX - r.left) / r.width) * GW;
+      }
+      canvas.addEventListener("pointermove", aim);
+      canvas.addEventListener("pointerdown", aim);
+
+      $("close").addEventListener("click", closeGame);
+      restartBtn.addEventListener("click", startGame);
+      gameEl.addEventListener("click", (e) => {
+        if (e.target === gameEl) closeGame();
+      });
+
+      let clicks = [];
+      treeEl.addEventListener("click", () => {
+        const now = Date.now();
+        clicks = clicks.filter((t) => now - t < 700);
+        clicks.push(now);
+        if (clicks.length === 3) {
+          clicks = [];
+          openGame();
+        }
+      });
+
+      const scare = $("scare");
+      const face = $("face");
+      const scareText = $("scare-text");
+      let scareTimers = [];
+
+      function say(t) {
+        scareText.textContent = t;
+      }
+
+      function playScare() {
+        scare.hidden = false;
+        const steps = [
+          [400, () => say("...ты слышишь?")],
+          [2000, () => say("гирлянда мигает сама по себе")],
+          [3600, () => say("а ёлка... она больше не моргает 👁")],
+          [5400, () => {
+            say("");
+            face.classList.add("show");
+            scare.classList.add("shake");
+          }],
+          [6700, () => {
+            face.classList.remove("show");
+            scare.classList.remove("shake");
+            say("ха-ха, испугалась? 😈");
+          }],
+          [8300, () => say("шучу. с новай годай, лизка!!! 🎄")],
+        ];
+        scareTimers = steps.map(([t, f]) => setTimeout(f, t));
+      }
+
+      function closeScare() {
+        scareTimers.forEach(clearTimeout);
+        scare.hidden = true;
+        face.classList.remove("show");
+        scare.classList.remove("shake");
+        say("");
+      }
+
+      scare.addEventListener("click", closeScare);
+
+      if (location.search.includes("horror") || Math.random() < 0.1) playScare();
     })();
   </script>
 </body>
